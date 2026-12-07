@@ -1,0 +1,70 @@
+{
+  "active_profile": "gyro_balanced",
+  "profiles": {
+    "gyro_balanced": {
+      "label": "Gyro \u2014 Balanced",
+      "mode": "gyro",
+      "deadzone": 0.0,
+      "max_angle": 35.0,
+      "curve_gamma": 1.0,
+      "sensitivity": 1.05,
+      "smoothing": 0.0,
+      "invert": false,
+      "auto_accelerate": true,
+      "wheel_return_speed": 0.25,
+      "haptics": true
+    },
+    "gyro_s_class": {
+      "label": "Gyro \u2014 S-Class Precision",
+      "mode": "gyro",
+      "deadzone": 0.08,
+      "max_angle": 42.0,
+      "curve_gamma": 2.0,
+      "sensitivity": 0.95,
+      "smoothing": 0.35,
+      "invert": false,
+      "auto_accelerate": true,
+      "wheel_return_speed": 0.25,
+      "haptics": true
+    },
+    "wheel_arcade": {
+      "label": "On-Screen Wheel \u2014 Arcade",
+      "mode": "wheel",
+      "deadzone": 0.03,
+      "max_angle": 90.0,
+      "curve_gamma": 1.35,
+      "sensitivity": 1.1,
+      "smoothing": 0.12,
+      "invert": false,
+      "auto_accelerate": true,
+      "wheel_return_speed": 0.28,
+      "haptics": true
+    },
+    "wheel_precision": {
+      "label": "On-Screen Wheel \u2014 Precision",
+      "mode": "wheel",
+      "deadzone": 0.04,
+      "max_angle": 135.0,
+      "curve_gamma": 1.75,
+      "sensitivity": 1.0,
+      "smoothing": 0.18,
+      "invert": false,
+      "auto_accelerate": false,
+      "wheel_return_speed": 0.22,
+      "haptics": true
+    },
+    "pad_touch": {
+      "label": "Touch Pad / Slider",
+      "mode": "pad",
+      "deadzone": 0.05,
+      "max_angle": 45.0,
+      "curve_gamma": 1.25,
+      "sensitivity": 1.0,
+      "smoothing": 0.1,
+      "invert": false,
+      "auto_accelerate": true,
+      "wheel_return_speed": 0.3,
+      "haptics": true
+    }
+  }
+}

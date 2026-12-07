@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Asphalt 8 Controller — PC Pairing &amp; Telemetry</title>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; background: #090d16; color: #f1f5f9; margin: 0; padding: 24px; }
+    .wrap { max-width: 960px; margin: 0 auto; display: grid; gap: 18px; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+    .card { background: #111827; border: 1px solid #26334d; border-radius: 16px; padding: 20px; }
+    h1 { margin: 0 0 8px; font-size: 1.5rem; color: #38bdf8; }
+    h2 { margin-top: 0; font-size: 1.05rem; color: #93c5fd; }
+    .qr-box { background: #fff; border-radius: 12px; padding: 12px; width: 220px; height: 220px; display: flex; align-items: center; justify-content: center; margin: 12px 0; }
+    .qr-box img { width: 100%; height: 100%; }
+    code { background: #070a10; border: 1px solid #223049; padding: 3px 8px; border-radius: 6px; color: #fde68a; font-size: 0.85rem; }
+    .status-pill { display: inline-block; padding: 4px 10px; border-radius: 999px; font-weight: 700; font-size: 0.82rem; }
+    .ok { background: rgba(34, 197, 94, 0.2); color: #86efac; border: 1px solid rgba(34, 197, 94, 0.5); }
+    .warn { background: rgba(245, 158, 11, 0.2); color: #fde68a; border: 1px solid rgba(245, 158, 11, 0.5); }
+    .meter { height: 14px; background: #070a10; border: 1px solid #28354f; border-radius: 999px; position: relative; overflow: hidden; margin: 10px 0; }
+    .fill { position: absolute; top: 0; bottom: 0; left: 50%; width: 0%; background: #38bdf8; }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    button { background: #1e293b; color: #f8fafc; border: 1px solid #38bdf8; border-radius: 10px; padding: 8px 12px; font-weight: 700; cursor: pointer; }
+    button:hover { background: #0284c7; }
+    .kv { display: flex; justify-content: space-between; padding: 5px 0; border-bottom: 1px solid #1e293b; font-size: 0.9rem; }
+  </style>
+</head>
+<body>
+  <div style="max-width:960px;margin:0 auto 16px;">
+    <h1>Asphalt 8 Mobile Controller — PC Dashboard</h1>
+    <p style="color:#94a3b8;margin:0;">Connect your Android phone over Wi-Fi (scan QR) or USB cable (<code>adb reverse</code>), then launch Asphalt 8.</p>
+  </div>
+
+  <div class="wrap">
+    <section class="card">
+      <h2>1. Pair Android Phone</h2>
+      <div class="qr-box"><img id="qrImg" src="/api/qr.svg?target=apk" alt="Pairing QR"></div>
+      <div class="kv"><span>Native Android APK</span><a href="/apk/Asphalt8Controller.apk" style="color:#38bdf8;font-weight:700">Download APK</a></div>
+      <div class="kv"><span>USB (adb reverse)</span><strong id="adbVal">Checking…</strong></div>
+      <div class="kv"><span>Wi-Fi Setup Page</span><code id="urlPair">...</code></div>
+      <div class="kv"><span>Wi-Fi Direct HTTPS</span><code id="urlHttps">...</code></div>
+      <div class="btn-row">
+        <button onclick="document.getElementById('qrImg').src='/api/qr.svg?target=apk'">QR: Android APK</button>
+        <button onclick="document.getElementById('qrImg').src='/api/qr.svg?target=pair'">QR: Web CA</button>
+        <button onclick="document.getElementById('qrImg').src='/api/qr.svg?target=https'">QR: Web HTTPS</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>2. Driver, Game &amp; Live Xbox 360 Telemetry</h2>
+      <p>
+        ViGEmBus: <span id="drvPill" class="status-pill warn">Checking…</span>
+        &nbsp;Game: <span id="gamePill" class="status-pill warn">Waiting…</span>
+      </p>
+      <div class="meter"><div id="pcSteerFill" class="fill"></div></div>
+      <div class="kv"><span>Phone Clients</span><strong id="clientsVal">0</strong></div>
+      <div class="kv"><span>Active Mode</span><strong id="modeVal">-</strong></div>
+      <div class="kv"><span>XInput sThumbLX</span><strong id="lxVal">0</strong></div>
+      <div class="kv"><span>LT (Brake) / RT (Gas)</span><strong id="trigVal">0 / 0</strong></div>
+      <div class="kv"><span>Active Actions</span><strong id="actVal">none</strong></div>
+      <div class="kv"><span>Packets Received</span><strong id="pktVal">0</strong></div>
+
+      <div class="btn-row">
+        <button onclick="retryDriver()">Re-check Driver</button>
+        <button onclick="pulseTest({steer:-0.8})">Test Left</button>
+        <button onclick="pulseTest({steer:0.8})">Test Right</button>
+        <button onclick="pulseTest({nitro:true})">Test Nitro</button>
+        <button onclick="pulseTest({brake:true})">Test Brake</button>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    async function refresh() {
+      try {
+        const r = await fetch('/api/status');
+        const d = await r.json();
+        document.getElementById('urlPair').textContent = d.urls.wifi_pair_url;
+        document.getElementById('urlHttps').textContent = d.urls.wifi_https_url;
+        document.getElementById('adbVal').textContent = d.adb_reverse_active
+          ? `USB Ready (${d.adb_devices.join(', ')})`
+          : (d.adb_devices.length ? d.adb_devices.join(', ') : 'No USB ADB phone');
+        document.getElementById('clientsVal').textContent = d.connected_clients;
+        document.getElementById('modeVal').textContent = d.config.mode;
+        document.getElementById('lxVal').textContent = d.telemetry.thumb_lx;
+        document.getElementById('trigVal').textContent = `${d.telemetry.left_trigger} / ${d.telemetry.right_trigger}`;
+        document.getElementById('actVal').textContent = d.telemetry.active_actions.join(', ') || 'none';
+        document.getElementById('pktVal').textContent = d.packets_received;
+
+        const pill = document.getElementById('drvPill');
+        if (d.driver_status === 'vigem_ready') {
+          pill.textContent = 'ViGEmBus Ready';
+          pill.className = 'status-pill ok';
+        } else {
+          pill.textContent = 'Simulation (Install ViGEmBus)';
+          pill.className = 'status-pill warn';
+        }
+
+        const gamePill = document.getElementById('gamePill');
+        if (d.asphalt8_running) {
+          gamePill.textContent = 'Asphalt 8 Running';
+          gamePill.className = 'status-pill ok';
+        } else {
+          gamePill.textContent = 'Waiting for Asphalt 8';
+          gamePill.className = 'status-pill warn';
+        }
+
+        const norm = d.telemetry.normalized_steer || 0;
+        const fill = document.getElementById('pcSteerFill');
+        const pct = Math.min(50, Math.abs(norm) * 50);
+        fill.style.left = norm >= 0 ? '50%' : `${50 - pct}%`;
+        fill.style.width = `${pct}%`;
+      } catch (_) {}
+    }
+
+    async function retryDriver() {
+      await fetch('/api/driver/retry', { method: 'POST' });
+      refresh();
+    }
+
+    async function pulseTest(payload) {
+      await fetch('/api/test-input', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...payload, duration_ms: 400 }),
+      });
+      refresh();
+    }
+
+    refresh();
+    setInterval(refresh, 160);
+  </script>
+</body>
+</html>

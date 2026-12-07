@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#080b12">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <title>Asphalt 8 Mobile Controller</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+  <div class="cockpit">
+    <header class="topbar">
+      <div class="status-group">
+        <span id="connDot" class="dot"></span>
+        <strong id="connLabel">Connecting…</strong>
+        <span id="rttBadge" class="badge">-- ms</span>
+        <span id="driverBadge" class="badge">Xbox 360</span>
+      </div>
+
+      <div class="steer-meter-wrap">
+        <div class="steer-meter">
+          <div class="steer-center-mark"></div>
+          <div id="steerFill" class="steer-fill"></div>
+        </div>
+        <div class="steer-readout">
+          <span id="steerRawLabel">0.0°</span>
+          <span id="steerOutLabel">Steer 0%</span>
+        </div>
+      </div>
+
+      <div class="mode-pills">
+        <button class="pill-btn active" data-mode="gyro">Gyro</button>
+        <button class="pill-btn" data-mode="wheel">Wheel</button>
+        <button class="pill-btn" data-mode="pad">Pad</button>
+        <button id="btnFullscreen" class="icon-btn" title="Fullscreen">⛶</button>
+        <button id="btnSettings" class="icon-btn" title="Tuning">⚙</button>
+      </div>
+    </header>
+
+    <main class="main-deck">
+      <section class="steer-zone">
+        <!-- Mode 1: Gyroscope Tilt -->
+        <div id="panelGyro" class="mode-panel active">
+          <div class="gyro-ring">
+            <div id="gyroHorizon" class="gyro-horizon"></div>
+            <div id="gyroAngleText" class="gyro-angle">0.0°</div>
+            <div id="gyroStatusText" class="gyro-sub">Tilt phone left/right to steer</div>
+          </div>
+          <button id="zeroBtn" class="zero-btn">Recenter / Zero Gyro</button>
+        </div>
+
+        <!-- Mode 2: Interactive On-Screen Steering Wheel -->
+        <div id="panelWheel" class="mode-panel">
+          <div id="wheelStage" class="wheel-stage">
+            <svg id="wheelSvg" class="steering-wheel-svg" viewBox="0 0 240 240">
+              <defs>
+                <linearGradient id="rimGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#334155" />
+                  <stop offset="50%" stop-color="#0f172a" />
+                  <stop offset="100%" stop-color="#1e293b" />
+                </linearGradient>
+              </defs>
+              <!-- Outer rim -->
+              <circle cx="120" cy="120" r="96" fill="none" stroke="url(#rimGrad)" stroke-width="24" />
+              <circle cx="120" cy="120" r="96" fill="none" stroke="#475569" stroke-width="2" />
+              <!-- 12 o'clock center racing stripe -->
+              <rect x="113" y="12" width="14" height="24" rx="3" fill="#ef4444" />
+              <!-- Spokes -->
+              <path d="M 32 114 L 94 114 L 94 128 L 32 128 Z" fill="#1e293b" stroke="#64748b" stroke-width="1.5" />
+              <path d="M 146 114 L 208 114 L 208 128 L 146 128 Z" fill="#1e293b" stroke="#64748b" stroke-width="1.5" />
+              <path d="M 112 146 L 128 146 L 128 206 L 112 206 Z" fill="#1e293b" stroke="#64748b" stroke-width="1.5" />
+              <!-- Center Hub -->
+              <circle cx="120" cy="120" r="32" fill="#0f172a" stroke="#38bdf8" stroke-width="3" />
+              <text x="120" y="125" text-anchor="middle" fill="#38bdf8" font-size="14" font-weight="800">A8</text>
+            </svg>
+            <div id="wheelAngleText" class="gyro-sub">0°</div>
+            <div class="wheel-hint">Grab and twist wheel — auto-centers on release</div>
+          </div>
+        </div>
+
+        <!-- Mode 3: Touch Arrows + Analog Slider -->
+        <div id="panelPad" class="mode-panel">
+          <div class="pad-arrows">
+            <button id="padLeft" class="pad-steer-btn">◀<span>LEFT</span></button>
+            <button id="padRight" class="pad-steer-btn">▶<span>RIGHT</span></button>
+          </div>
+          <div class="pad-slider-wrap">
+            <div id="padTrack" class="pad-slider-track">
+              <div id="padThumb" class="pad-slider-thumb"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="action-zone">
+        <div class="utility-row">
+          <button id="btnCam" class="util-btn">CAM (Y)</button>
+          <button id="btnRespawn" class="util-btn">RESPAWN</button>
+          <button id="btnPause" class="util-btn">PAUSE</button>
+        </div>
+
+        <div id="pedalsGrid" class="pedals-grid">
+          <button id="btnBrake" class="drive-btn btn-brake">
+            BRAKE / DRIFT
+            <small>Tap to Drift</small>
+          </button>
+          <button id="btnNitro" class="drive-btn btn-nitro">
+            NITRO
+            <small>Tap / Double-Tap</small>
+          </button>
+          <button id="btnGas" class="drive-btn btn-gas hidden">
+            GAS
+            <small>Manual Accel</small>
+          </button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Tuning & Sensitivity Drawer -->
+  <aside id="drawer" class="drawer">
+    <div class="drawer-header">
+      <h2>Controller Tuning</h2>
+      <button id="btnCloseDrawer" class="icon-btn">✕</button>
+    </div>
+
+    <div class="field">
+      <div class="field-head"><strong>Preset Profile</strong></div>
+      <select id="presetSelect"></select>
+    </div>
+
+    <div class="field">
+      <div class="field-head"><strong>Xbox Button Mapping</strong></div>
+      <select id="layoutSelect"></select>
+    </div>
+
+    <div class="field">
+      <div class="field-head"><span>Steering Sensitivity</span><strong id="valSensitivity">1.05x</strong></div>
+      <input id="rngSensitivity" type="range" min="0.3" max="2.2" step="0.05" value="1.05">
+    </div>
+
+    <div class="field">
+      <div class="field-head"><span>Max Lock Angle (Gyro / Wheel)</span><strong id="valMaxAngle">35°</strong></div>
+      <input id="rngMaxAngle" type="range" min="15" max="150" step="1" value="35">
+    </div>
+
+    <div class="field">
+      <div class="field-head"><span>Center Deadzone</span><strong id="valDeadzone">6%</strong></div>
+      <input id="rngDeadzone" type="range" min="0" max="30" step="1" value="6">
+    </div>
+
+    <div class="field">
+      <div class="field-head"><span>Response Curve (γ)</span><strong id="valCurve">1.50</strong></div>
+      <input id="rngCurve" type="range" min="0.5" max="2.8" step="0.05" value="1.5">
+    </div>
+
+    <div class="field">
+      <div class="field-head"><span>Smoothing Filter</span><strong id="valSmoothing">25%</strong></div>
+      <input id="rngSmoothing" type="range" min="0" max="80" step="1" value="25">
+    </div>
+
+    <div class="field">
+      <div class="field-head"><span>Wheel Auto-Return Speed</span><strong id="valWheelReturn">25%</strong></div>
+      <input id="rngWheelReturn" type="range" min="5" max="85" step="1" value="25">
+    </div>
+
+    <div class="field">
+      <div class="field-head"><strong>On-Screen Wheel Style</strong></div>
+      <select id="wheelStyleSelect">
+        <option value="circular">Circular Wheel Twist</option>
+        <option value="horizontal">Horizontal Thumb Drag</option>
+      </select>
+    </div>
+
+    <div class="field toggle-row">
+      <span>Invert Steering Direction</span>
+      <input id="chkInvert" type="checkbox">
+    </div>
+
+    <div class="field toggle-row">
+      <span>Asphalt 8 Auto-Accelerate (Hide Gas Pedal)</span>
+      <input id="chkAutoAccel" type="checkbox" checked>
+    </div>
+
+    <div class="field toggle-row">
+      <span>Haptic Vibration</span>
+      <input id="chkHaptics" type="checkbox" checked>
+    </div>
+
+    <button id="savePresetBtn" class="start-cta">Save Current as Custom Preset</button>
+  </aside>
+
+  <!-- Initial Tap Overlay (required by mobile browsers for Fullscreen/Lock/WakeLock/Gyro) -->
+  <div id="startOverlay" class="overlay">
+    <div class="overlay-card">
+      <h1>Asphalt 8 Racing Controller</h1>
+      <p>Rotate your Android phone to landscape. Tap below to activate fullscreen, screen wake-lock, and steering sensors.</p>
+      <div id="secWarn" class="sec-warn hidden"></div>
+      <button id="startBtn" class="start-cta">TAP TO START &amp; LOCK LANDSCAPE</button>
+    </div>
+  </div>
+
+  <script type="module" src="/static/js/app.js"></script>
+</body>
+</html>

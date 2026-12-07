@@ -1,0 +1,19 @@
+# Python caches & virtualenvs
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+
+# Machine-specific generated TLS certificates & private keys (auto-created on first run)
+certs/
+
+# Runtime logs & local user preset tweaks
+logs/
+
+# Downloaded third-party driver installer (fetched & SHA256-verified by scripts/install_vigembus.ps1)
+drivers/
+
+# Android intermediate build artifacts, compiled APK, & local debug keystore
+android-app/build/
+dist/
